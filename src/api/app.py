@@ -1,0 +1,51 @@
+from flask import Flask, request, jsonify
+from src.searcher.searcher import Searcher
+from src.crawler.crawler import Crawler
+from src.indexer.indexer import Indexer
+from functools import lru_cache
+
+app = Flask(__name__)
+searcher = Searcher()
+
+@lru_cache(maxsize=100)
+def cached_search(query: str, page: int):
+    return searcher.search(query, page=page)
+
+@app.route("/search", methods=["GET"])
+def search():
+    query = request.args.get("q", "")
+    page = int(request.args.get("page", 0))
+    if not query:
+        return jsonify({"error": "Missing query parameter 'q'"}), 400
+    result = cached_search(query, page)
+    for i, res in enumerate(result["results"], 1):
+        res["rank"] = i
+    return jsonify(result)
+
+@app.route("/crawl", methods=["POST"])
+def crawl():
+    urls = request.json.get("urls", []) if request.is_json else []
+    crawler = Crawler()
+    docs = crawler.start_crawl(urls if urls else None)
+    indexer = Indexer()
+    indexer.index_documents(docs)
+    return jsonify({
+        "status": "completed",
+        "pages_crawled": len(docs),
+        "message": "Index updated"
+    })
+
+@app.route("/status", methods=["GET"])
+def status():
+    from src.indexer.document_store import DocumentStore
+    from src.indexer.inverted_index import InvertedIndex
+    store = DocumentStore()
+    index = InvertedIndex()
+    return jsonify({
+        "total_documents": store.get_total_docs(),
+        "total_terms": len(index.get_all_terms()),
+        "index_path": "data/inverted_index.json"
+    })
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)

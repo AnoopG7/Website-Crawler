@@ -1,0 +1,145 @@
+Topic - Web Search Engine (Crawling + Index + Ranking)
+Subject - System Design
+
+Problem Statement: Web Search Engine (Crawling + Index + Ranking)
+Theme: Information Retrieval & Distributed Search Systems
+
+Objective:
+Design and build a scalable web search engine similar to Google or Bing that can crawl web pages, index content, and return ranked search results for user queries.
+The system should efficiently handle large-scale data, continuously update indexes, and rank results based on relevance and importance.
+The goal is to understand how systems manage web crawling, indexing, ranking algorithms, and query processing at scale.
+
+Key Features:
+* Web Crawling - Discover and fetch web pages across the internet
+* Content Indexing - Parse and store searchable representations of web pages
+* Search Query Processing - Accept user queries and return relevant results
+* Ranking System - Rank pages using relevance, popularity, and signals
+* Incremental Updates - Continuously refresh stale content
+* Autocomplete & Suggestions (Optional Advanced Feature) - Provide real-time query suggestions
+
+Functional Requirements (What system should do):
+* System should crawl web pages starting from seed URLs
+* Extract content and metadata from pages
+Store indexed data for fast lookup
+Users should be able to search using keywords
+Results should be ranked by relevance
+System should handle duplicate content
+Support pagination of search results
+
+Non-Functional Requirements (System Quality Attributes):
+Low Latency: Query response < 200 ms
+Scalability: Handle billions of pages and queries
+Freshness: Keep index updated regularly
+Availability: Search should always work
+Fault Tolerance: Handle crawler or node failures
+Consistency: Eventual consistency acceptable
+
+High-Level Design (HLD):
+Main Components:
+Client (Browser / Mobile App)
+API Gateway
+Query Processor
+Ranking Service
+Index Service (Inverted Index)
+Web Crawler
+URL Frontier (Queue)
+Parser & Content Extractor
+Storage (Distributed File System + DB)
+Cache Layer (Redis)
+
+Data Flow:
+Seed URLs added to URL Frontier
+Crawler fetches pages
+Parser extracts text, links, metadata
+New URLs added back to frontier
+Content processed into inverted index
+User submits search query
+Query Processor retrieves matching documents
+Ranking Service scores and sorts results
+Top results returned to user
+
+
+Low-Level Design (LLD):
+APIs:
+GET /search?q=keyword → Search query
+POST /crawl → Add new seed URLs
+GET /suggest?q=key → (optional autocomplete)
+
+Core Logic:
+Crawling:
+Use BFS/priority-based crawling
+Respect robots.txt and rate limits
+
+Indexing:
+Build inverted index:
+word → list of (doc_id, frequency)
+
+Ranking:
+Combine multiple signals:
+TF-IDF (term relevance)
+Page importance (e.g., PageRank concept)
+Freshness
+Click-through rate (CTR)
+
+Example scoring:
+score = w1 * tfidf + w2 * pagerank + w3 * freshness
+
+Query Processing:
+Tokenize query
+Fetch matching documents
+Rank and return top-K results
+
+Database Design:
+Documents Table:
+doc_id (PK)
+url
+title
+content
+last_crawled
+
+Inverted Index:
+term → [(doc_id, frequency)]
+
+URL Frontier Queue:
+url
+priority
+status
+
+Scalability Considerations:
+Partition index by terms (sharding)
+Use distributed crawling workers
+Use MapReduce-style indexing
+Cache popular queries
+Deduplicate pages using hashing
+Incremental indexing for updates
+
+Code Expectations (Student Level):
+Students should implement:
+Basic crawler (limited scope)
+Simple inverted index
+Keyword search
+Basic ranking (TF-IDF)
+Pagination
+
+Diagrams:
+Architecture Diagram:
+Client → API → Query Processor → Index → Ranking → Results
+Crawler → Parser → Index → Storage
+Sequence Flow:
+Crawl → Parse → Index → Query → Rank → Return
+
+Explanation & Justification:
+Why Inverted Index?
+Enables fast keyword lookup
+Why Ranking?
+Improves relevance of results
+Why Distributed Crawling?
+Handles web-scale data
+Why Caching?
+Speeds up repeated queries
+
+Trade-off:
+Freshness vs indexing cost
+Ranking accuracy vs latency
+Storage vs retrieval speed
+

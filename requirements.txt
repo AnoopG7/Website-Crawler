@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+lxml
+nltk
+flask
+pytest
