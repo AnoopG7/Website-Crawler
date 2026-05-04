@@ -1,11 +1,13 @@
 import sqlite3
 import time
 import json
+import os
 from config.config import index_config
 
 class DocumentStore:
     def __init__(self):
         self.db_path = index_config.document_db_path
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
     def _init_db(self) -> None:
