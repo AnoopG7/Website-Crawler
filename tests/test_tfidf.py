@@ -19,7 +19,7 @@ def test_score_single_doc(scorer):
     store = DocumentStore()
     idx = InvertedIndex()
     idx.add_document(1, ["python", "code"])
-    store.add_document({"doc_id": 1, "url": "u", "title": "t", "content": "python code", "word_count": 2, "last_crawled": 0})
+    store.add_document({"doc_id": 1, "url": "u", "title": "t", "content": "python code", "word_count": 2, "last_crawled": 0, "links": []})
     scorer.store = store
     scorer.index = idx
     score = scorer.score(1, ["python"])

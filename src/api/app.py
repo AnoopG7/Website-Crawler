@@ -49,6 +49,17 @@ def status():
         "index_path": "data/inverted_index.json"
     })
 
+@app.route("/recrawl", methods=["POST"])
+def recrawl():
+    from src.crawler.incremental import IncrementalCrawler
+    crawler = IncrementalCrawler(stale_days=7)
+    new_docs = crawler.re_crawl_stale()
+    return jsonify({
+        "status": "completed",
+        "pages_recrawled": len(new_docs),
+        "message": "Stale pages updated"
+    })
+
 @app.route("/suggest", methods=["GET"])
 def suggest():
     query = request.args.get("q", "")

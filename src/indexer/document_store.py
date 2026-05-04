@@ -1,5 +1,6 @@
 import sqlite3
 import time
+import json
 from config.config import index_config
 
 class DocumentStore:
@@ -20,6 +21,11 @@ class DocumentStore:
                 last_crawled REAL
             )
         """)
+        # Migrate: add links column if not exists
+        try:
+            cursor.execute("ALTER TABLE documents ADD COLUMN links TEXT")
+        except sqlite3.OperationalError:
+            pass  # Column already exists
         conn.commit()
         conn.close()
 
@@ -29,15 +35,16 @@ class DocumentStore:
         try:
             cursor.execute("""
                 INSERT OR REPLACE INTO documents 
-                (doc_id, url, title, content, word_count, last_crawled)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (doc_id, url, title, content, word_count, last_crawled, links)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             """, (
                 doc["doc_id"],
                 doc["url"],
                 doc["title"],
                 doc["content"],
                 len(doc["content"].split()),
-                doc["last_crawled"]
+                doc["last_crawled"],
+                json.dumps(doc.get("links", []))
             ))
             conn.commit()
         except sqlite3.IntegrityError:
@@ -52,13 +59,20 @@ class DocumentStore:
         row = cursor.fetchone()
         conn.close()
         if row:
+            links = []
+            if len(row) > 6 and row[6]:
+                try:
+                    links = json.loads(row[6])
+                except (json.JSONDecodeError, TypeError):
+                    pass
             return {
                 "doc_id": row[0],
                 "url": row[1],
                 "title": row[2],
                 "content": row[3],
                 "word_count": row[4],
-                "last_crawled": row[5]
+                "last_crawled": row[5],
+                "links": links
             }
         return None
 
@@ -68,14 +82,24 @@ class DocumentStore:
         cursor.execute("SELECT * FROM documents")
         rows = cursor.fetchall()
         conn.close()
-        return [{
-            "doc_id": r[0],
-            "url": r[1],
-            "title": r[2],
-            "content": r[3],
-            "word_count": r[4],
-            "last_crawled": r[5]
-        } for r in rows]
+        docs = []
+        for row in rows:
+            links = []
+            if len(row) > 6 and row[6]:
+                try:
+                    links = json.loads(row[6])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+            docs.append({
+                "doc_id": row[0],
+                "url": row[1],
+                "title": row[2],
+                "content": row[3],
+                "word_count": row[4],
+                "last_crawled": row[5],
+                "links": links
+            })
+        return docs
 
     def get_total_docs(self) -> int:
         conn = sqlite3.connect(self.db_path)

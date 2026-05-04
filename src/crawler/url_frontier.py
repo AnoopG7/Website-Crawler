@@ -1,5 +1,6 @@
 import json
 import heapq
+import os
 from collections import defaultdict
 from typing import List, Tuple, Optional
 from urllib.parse import urlparse
@@ -8,6 +9,7 @@ from config.config import index_config
 class URLFrontier:
     def __init__(self, persist_path: str = None):
         self.persist_path = persist_path or index_config.frontier_path
+        os.makedirs(os.path.dirname(self.persist_path), exist_ok=True)
         self.frontier: List[Tuple[int, int, str]] = []  # (priority, counter, url)
         self.visited: set = set()
         self.url_status: dict = {}  # url -> status (pending/crawled/failed)
