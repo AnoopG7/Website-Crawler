@@ -22,10 +22,11 @@ class URLFrontier:
             self.url_status[url] = "pending"
 
     def get_next_url(self) -> Optional[str]:
-        if not self.frontier:
-            return None
-        _, _, url = heapq.heappop(self.frontier)
-        return url
+        while self.frontier:
+            _, _, url = heapq.heappop(self.frontier)
+            if url not in self.visited:
+                return url
+        return None
 
     def mark_visited(self, url: str, status: str = "crawled") -> None:
         self.visited.add(url)

@@ -14,6 +14,8 @@ class InvertedIndex:
             term_freq[token] += 1
             term_positions[token].append(pos)
         for term, freq in term_freq.items():
+            if term not in self.index:
+                self.index[term] = []
             self.index[term].append({
                 "doc_id": doc_id,
                 "frequency": freq,
