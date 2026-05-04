@@ -71,7 +71,8 @@ class URLFrontier:
         try:
             with open(self.persist_path, "r") as f:
                 state = json.load(f)
-            self.frontier = state.get("frontier", [])
+            # Convert lists back to tuples for proper heapq comparison
+            self.frontier = [tuple(item) for item in state.get("frontier", [])]
             self.visited = set(state.get("visited", []))
             self.url_status = state.get("url_status", {})
             self.domain_last_access = defaultdict(float, state.get("domain_last_access", {}))
