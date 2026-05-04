@@ -1,11 +1,13 @@
 from flask import Flask, request, jsonify
 from src.searcher.searcher import Searcher
+from src.searcher.autocomplete import Autocomplete
 from src.crawler.crawler import Crawler
 from src.indexer.indexer import Indexer
 from functools import lru_cache
 
 app = Flask(__name__)
 searcher = Searcher()
+autocomplete = Autocomplete()
 
 @lru_cache(maxsize=100)
 def cached_search(query: str, page: int):
@@ -46,6 +48,14 @@ def status():
         "total_terms": len(index.get_all_terms()),
         "index_path": "data/inverted_index.json"
     })
+
+@app.route("/suggest", methods=["GET"])
+def suggest():
+    query = request.args.get("q", "")
+    if not query:
+        return jsonify({"suggestions": []})
+    suggestions = autocomplete.suggest(query, limit=5)
+    return jsonify({"query": query, "suggestions": suggestions})
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
