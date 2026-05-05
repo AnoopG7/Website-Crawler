@@ -3,14 +3,14 @@ import os
 import json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, send_from_directory
 from src.searcher.searcher import Searcher
 from src.searcher.autocomplete import Autocomplete
 from src.crawler.crawler import Crawler
 from src.indexer.indexer import Indexer
 from functools import lru_cache
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs'))
 searcher = Searcher()
 autocomplete = Autocomplete()
 
@@ -83,11 +83,6 @@ def recrawl():
         "message": "Stale pages updated"
     })
 
-if __name__ == "__main__":
-    import logging
-    logging.basicConfig(level=logging.INFO)
-    app.run(debug=True, port=5000)
-
 @app.route("/suggest", methods=["GET"])
 def suggest():
     query = request.args.get("q", "")
@@ -98,9 +93,32 @@ def suggest():
 
 @app.route("/docs", methods=["GET"])
 def docs():
-    return send_file("../docs/api_documentation.html")
+    """Serve API documentation HTML"""
+    # Go up 3 levels: app.py -> api -> src -> project_root, then into docs folder
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    docs_path = os.path.join(project_root, 'docs', 'api_documentation.html')
+    return send_file(docs_path, mimetype='text/html')
+
+@app.route("/", methods=["GET"])
+def root():
+    """Root endpoint - provides API overview"""
+    return jsonify({
+        "name": "Web Search Engine API",
+        "version": "1.0",
+        "description": "A scalable web search engine with crawling, indexing, and ranking capabilities",
+        "endpoints": {
+            "GET /": "This help message",
+            "GET /search?q=<query>&page=0": "Search for documents matching query",
+            "POST /crawl": "Start crawling with seed URLs (JSON body: {\"urls\": [...]})",
+            "POST /recrawl": "Re-crawl stale documents (>7 days old)",
+            "GET /suggest?q=<prefix>": "Get autocomplete suggestions for prefix",
+            "GET /status": "Get index statistics",
+            "GET /docs": "View full API documentation"
+        },
+        "documentation": "Visit /docs for full API documentation"
+    })
 
 if __name__ == "__main__":
     import logging
     logging.basicConfig(level=logging.INFO)
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=8080)

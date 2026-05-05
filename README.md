@@ -26,13 +26,16 @@ A complete web search engine built for System Design coursework. Implements craw
 # 1. Setup
 python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 
-# 2. Crawl pages
-curl -X POST http://localhost:5000/crawl \
+# 2. Start the API Server
+./venv/bin/python -m src.api.app
+
+# 3. Crawl some pages (in another terminal)
+curl -X POST http://localhost:8080/crawl \
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://example.com"]}'
 
-# 3. Search
-curl "http://localhost:5000/search?q=example"
+# 4. Search
+curl "http://localhost:8080/search?q=example"
 ```
 
 ---
@@ -89,7 +92,7 @@ Expected output:
 ```
  * Serving Flask app 'app'
  * Debug mode: on
- * Running on http://127.0.0.1:5000
+ * Running on http://127.0.0.1:8080
 ```
 
 ### Step 4: Crawl Web Pages
@@ -98,7 +101,7 @@ Open a **new terminal** and run:
 
 ```bash
 # Crawl example.com
-curl -X POST http://localhost:5000/crawl \
+curl -X POST http://localhost:8080/crawl \
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://example.com"]}'
 ```
@@ -114,7 +117,7 @@ Expected response:
 
 You can also crawl multiple pages:
 ```bash
-curl -X POST http://localhost:5000/crawl \
+curl -X POST http://localhost:8080/crawl \
   -H "Content-Type: application/json" \
   -d '{
     "urls": [
@@ -128,7 +131,7 @@ curl -X POST http://localhost:5000/crawl \
 
 ```bash
 # Basic search
-curl "http://localhost:5000/search?q=example"
+curl "http://localhost:8080/search?q=example"
 ```
 
 Expected response:
@@ -156,18 +159,150 @@ Expected response:
 
 ```bash
 # Get autocomplete suggestions
-curl "http://localhost:5000/suggest?q=exa"
+curl "http://localhost:8080/suggest?q=exa"
 
 # Check system status
-curl "http://localhost:5000/status"
+curl "http://localhost:8080/status"
 
 # Re-crawl stale pages (older than 7 days)
-curl -X POST http://localhost:5000/recrawl
+curl -X POST http://localhost:8080/recrawl
+```
+
+---
+
+## How to Run (Detailed)
+
+### Prerequisites
+- Python 3.10 or higher
+- pip (Python package manager)
+
+### Step 1: Clone & Setup Virtual Environment
+
+```bash
+# Clone the repository (after pushing to GitHub)
+git clone <your-repo-url>
+cd WebSearchEngine
+
+# OR if you already have the files:
+cd /Users/anoop/VSC/Sem-4/SystemDesign/WebSearchEngine
+```
+
+```bash
+# Create virtual environment (DO NOT use global Python)
+python3 -m venv venv
+
+# Activate virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+
+# On Windows:
+# venv\Scripts\activate
+```
+
+### Step 2: Install Dependencies
+
+```bash
+# Install all required packages (uses venv, not global)
+pip install -r requirements.txt
+```
+
+Expected output:
+```
+Successfully installed beautifulsoup4-4.14.3 flask-3.1.3 nltk-3.9.4 requests-2.33.1 ...
+```
+
+### Step 3: Start the API Server
+
+```bash
+# Start Flask development server
+./venv/bin/python -m src.api.app
+```
+
+Expected output:
+```
+ * Serving Flask app 'app'
+ * Debug mode: on
+ * Running on http://127.0.0.1:8080
+```
+
+### Step 4: Crawl Web Pages
+
+Open a **new terminal** and run:
+
+```bash
+# Crawl example.com
+curl -X POST http://localhost:8080/crawl \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://example.com"]}'
+```
+
+Expected response:
+```json
+{
+  "status": "completed",
+  "pages_crawled": 1,
+  "message": "Index updated"
+}
+```
+
+You can also crawl multiple pages:
+```bash
+curl -X POST http://localhost:8080/crawl \
+  -H "Content-Type: application/json" \
+  -d '{
+    "urls": [
+      "https://example.com",
+      "https://www.httpbin.org"
+    ]
+  }'
+```
+
+### Step 5: Search!
+
+```bash
+# Basic search
+curl "http://localhost:8080/search?q=example"
+```
+
+Expected response:
+```json
+{
+  "query": "example",
+  "total_results": 1,
+  "page": 0,
+  "page_size": 10,
+  "results": [
+    {
+      "rank": 1,
+      "doc_id": 0,
+      "url": "https://example.com",
+      "title": "Example Domain",
+      "snippet": "Example Domain This domain is for use in illustrative examples...",
+      "score": 0.1339,
+      "last_crawled": 1714800000.123
+    }
+  ]
+}
+```
+
+### Step 6: Try Other Features
+
+```bash
+# Get autocomplete suggestions
+curl "http://localhost:8080/suggest?q=exa"
+
+# Check system status
+curl "http://localhost:8080/status"
+
+# Re-crawl stale pages (older than 7 days)
+curl -X POST http://localhost:8080/recrawl
 ```
 
 ---
 
 ## API Endpoints
+
+Base URL: `http://localhost:8080`
 
 | Endpoint | Method | Description | Parameters |
 |----------|--------|-------------|-------------|
@@ -176,6 +311,7 @@ curl -X POST http://localhost:5000/recrawl
 | `/suggest` | GET | Get query suggestions | `q` (prefix string) |
 | `/status` | GET | Get system statistics | None |
 | `/recrawl` | POST | Re-crawl stale pages | None |
+| `/docs` | GET | Interactive API documentation | None |
 
 ---
 

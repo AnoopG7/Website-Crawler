@@ -6,46 +6,49 @@
     <title>Web Search Engine - API Documentation</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; color: #212529; line-height: 1.6; }
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header { background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: white; padding: 40px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; font-weight: 600; }
         .header p { font-size: 1.1em; opacity: 0.9; }
-        .endpoint { background: white; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; }
-        .endpoint-header { padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e0e0e0; }
-        .endpoint-header:hover { background: #f9f9f9; }
-        .method { padding: 8px 15px; border-radius: 5px; color: white; font-weight: bold; font-size: 0.9em; min-width: 80px; text-align: center; }
-        .GET { background: #61affe; }
-        .POST { background: #49cc90; }
-        .path { font-family: monospace; font-size: 1.1em; color: #333; }
+        .endpoint { background: white; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #e9ecef; }
+        .endpoint-header { padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e9ecef; transition: background 0.2s; }
+        .endpoint-header:hover { background: #f8f9fa; }
+        .method { padding: 8px 15px; border-radius: 5px; color: white; font-weight: bold; font-size: 0.9em; min-width: 80px; text-align: center; font-family: monospace; }
+        .GET { background: #1a73e8; }
+        .POST { background: #0d47a1; }
+        .path { font-family: monospace; font-size: 1.1em; color: #212529; font-weight: 500; }
         .endpoint-body { padding: 20px; display: none; }
         .endpoint.active .endpoint-body { display: block; }
-        .endpoint.active .endpoint-header { border-bottom: 1px solid #e0e0e0; }
+        .endpoint.active .endpoint-header { border-bottom: 1px solid #1a73e8; }
         .section { margin-bottom: 20px; }
-        .section h3 { font-size: 1.2em; margin-bottom: 10px; color: #555; }
-        .param-table { width: 100%; border-collapse: collapse; }
-        .param-table th, .param-table td { text-align: left; padding: 12px; border-bottom: 1px solid #e0e0e0; }
-        .param-table th { background: #f9f9f9; font-weight: 600; }
-        .param-table code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
-        .example { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; font-size: 0.9em; line-height: 1.5; }
+        .section h3 { font-size: 1.2em; margin-bottom: 10px; color: #495057; font-weight: 600; }
+        .param-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .param-table th, .param-table td { text-align: left; padding: 12px 15px; border-bottom: 1px solid #dee2e6; }
+        .param-table th { background: #f8f9fa; font-weight: 600; color: #495057; }
+        .param-table code { background: #e7f3ff; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; color: #1a73e8; }
+        .example { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; font-size: 0.9em; line-height: 1.5; margin-top: 10px; }
         .example .string { color: #98c379; }
         .example .number { color: #d19a66; }
         .example .key { color: #e06c75; }
         .example .boolean { color: #56b6c2; }
-        .try-it { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 10px; }
-        .try-it:hover { background: #5568d3; }
-        .response { background: #f0f0f0; padding: 15px; border-radius: 5px; margin-top: 10px; display: none; }
+        .try-it { background: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 10px; font-weight: 500; transition: background 0.2s; }
+        .try-it:hover { background: #0d47a1; }
+        .response { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 10px; display: none; border: 1px solid #dee2e6; }
         .response.active { display: block; }
-        input[type="text"], textarea { padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        input[type="text"], textarea { padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-family: monospace; font-size: 0.9em; transition: border-color 0.2s; }
+        input[type="text"]:focus, textarea:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
         textarea { width: 100%; min-height: 80px; resize: vertical; }
-        .badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 0.8em; margin-left: 10px; }
-        .badge-info { background: #e7f3ff; color: #0066cc; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 0.8em; margin-left: 10px; font-weight: 500; }
+        .badge-info { background: #e7f3ff; color: #1a73e8; }
+        label { display: inline-block; margin-bottom: 5px; font-weight: 500; color: #495057; }
+        br { line-height: 2; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>📚 Web Search Engine API</h1>
+            <h1>Web Search Engine API</h1>
             <p>Interactive API documentation - Test endpoints directly from your browser</p>
         </div>
 
@@ -58,11 +61,11 @@
             </div>
             <div class="endpoint-body">
                 <div class="section">
-                    <h3>📋 Description</h3>
+                    <h3>Description</h3>
                     <p>Search indexed documents using keywords. Returns ranked results with pagination support.</p>
                 </div>
                 <div class="section">
-                    <h3>📥 Parameters</h3>
+                    <h3>Parameters</h3>
                     <table class="param-table">
                         <tr>
                             <th>Name</th>
@@ -95,14 +98,14 @@
                     </table>
                 </div>
                 <div class="section">
-                    <h3>📤 Try it out</h3>
+                    <h3>Try it out</h3>
                     <label>Query: <input type="text" id="search-q" value="example" style="width: 300px;"></label><br><br>
                     <label>Page: <input type="text" id="search-page" value="0" style="width: 100px;"></label>
                     <button class="try-it" onclick="trySearch()">Send Request</button>
                     <div class="response" id="search-response"></div>
                 </div>
                 <div class="section">
-                    <h3>📄 Example Response</h3>
+                    <h3>Example Response</h3>
                     <div class="example">
                         <span class="key">"query"</span>: <span class="string">"example"</span>,<br>
                         <span class="key">"total_results"</span>: <span class="number">1</span>,<br>
@@ -132,11 +135,11 @@
             </div>
             <div class="endpoint-body">
                 <div class="section">
-                    <h3>📋 Description</h3>
+                    <h3>Description</h3>
                     <p>Add seed URLs to the frontier and trigger crawling. Pages are fetched, parsed, and indexed.</p>
                 </div>
                 <div class="section">
-                    <h3>📥 Request Body (JSON)</h3>
+                    <h3>Request Body (JSON)</h3>
                     <pre class="example">{
     <span class="key">"urls"</span>: [
         <span class="string">"https://example.com"</span>,
@@ -145,14 +148,14 @@
 }</pre>
                 </div>
                 <div class="section">
-                    <h3>📤 Try it out</h3>
+                    <h3>Try it out</h3>
                     <label>JSON Body:</label><br>
                     <textarea id="crawl-body">{"urls": ["https://example.com", "https://www.httpbin.org"]}</textarea><br><br>
                     <button class="try-it" onclick="tryCrawl()">Send Request</button>
                     <div class="response" id="crawl-response"></div>
                 </div>
                 <div class="section">
-                    <h3>📄 Example Response</h3>
+                    <h3>Example Response</h3>
                     <div class="example">
                         {<br>
                         &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"completed"</span>,<br>
@@ -173,11 +176,11 @@
             </div>
             <div class="endpoint-body">
                 <div class="section">
-                    <h3>📋 Description</h3>
+                    <h3>Description</h3>
                     <p>Get autocomplete suggestions based on prefix matching against indexed terms.</p>
                 </div>
                 <div class="section">
-                    <h3>📥 Parameters</h3>
+                    <h3>Parameters</h3>
                     <table class="param-table">
                         <tr>
                             <th>Name</th>
@@ -196,13 +199,13 @@
                     </table>
                 </div>
                 <div class="section">
-                    <h3>📤 Try it out</h3>
+                    <h3>Try it out</h3>
                     <label>Prefix: <input type="text" id="suggest-q" value="exa" style="width: 300px;"></label><br><br>
                     <button class="try-it" onclick="trySuggest()">Send Request</button>
                     <div class="response" id="suggest-response"></div>
                 </div>
                 <div class="section">
-                    <h3>📄 Example Response</h3>
+                    <h3>Example Response</h3>
                     <div class="example">
                         {<br>
                         &nbsp;&nbsp;<span class="key">"query"</span>: <span class="string">"exa"</span>,<br>
@@ -225,16 +228,16 @@
             </div>
             <div class="endpoint-body">
                 <div class="section">
-                    <h3>📋 Description</h3>
+                    <h3>Description</h3>
                     <p>Get system statistics including total documents indexed and total unique terms.</p>
                 </div>
                 <div class="section">
-                    <h3>📤 Try it out</h3>
+                    <h3>Try it out</h3>
                     <button class="try-it" onclick="tryStatus()">Send Request</button>
                     <div class="response" id="status-response"></div>
                 </div>
                 <div class="section">
-                    <h3>📄 Example Response</h3>
+                    <h3>Example Response</h3>
                     <div class="example">
                         {<br>
                         &nbsp;&nbsp;<span class="key">"total_documents"</span>: <span class="number">10</span>,<br>
@@ -255,16 +258,16 @@
             </div>
             <div class="endpoint-body">
                 <div class="section">
-                    <h3>📋 Description</h3>
+                    <h3>Description</h3>
                     <p>Re-crawl pages that haven't been updated in the last 7 days.</p>
                 </div>
                 <div class="section">
-                    <h3>📤 Try it out</h3>
+                    <h3>Try it out</h3>
                     <button class="try-it" onclick="tryRecrawl()">Send Request</button>
                     <div class="response" id="recrawl-response"></div>
                 </div>
                 <div class="section">
-                    <h3>📄 Example Response</h3>
+                    <h3>Example Response</h3>
                     <div class="example">
                         {<br>
                         &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"completed"</span>,<br>
@@ -290,12 +293,19 @@
             responseDiv.innerHTML = 'Loading...';
             
             fetch(`/search?q=${encodeURIComponent(q)}&page=${page}`)
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
+                        });
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
                 })
                 .catch(err => {
-                    responseDiv.innerHTML = 'Error: ' + err;
+                    responseDiv.innerHTML = '<span style="color: #e06c75;">Error: ' + err.message + '</span><br><small>Make sure you opened this page via http://127.0.0.1:8080/docs (not file://)</small>';
                 });
         }
 
@@ -305,17 +315,32 @@
             responseDiv.classList.add('active');
             responseDiv.innerHTML = 'Loading...';
             
+            let parsedBody;
+            try {
+                parsedBody = JSON.parse(body);
+            } catch (e) {
+                responseDiv.innerHTML = '<span style="color: #e06c75;">Error: Invalid JSON - ' + e.message + '</span>';
+                return;
+            }
+            
             fetch('/crawl', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: body
+                body: JSON.stringify(parsedBody)
             })
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
+                        });
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
                 })
                 .catch(err => {
-                    responseDiv.innerHTML = 'Error: ' + err;
+                    responseDiv.innerHTML = '<span style="color: #e06c75;">Error: ' + err.message + '</span><br><small>Make sure you opened this page via http://127.0.0.1:8080/docs (not file://)</small>';
                 });
         }
 
@@ -326,12 +351,19 @@
             responseDiv.innerHTML = 'Loading...';
             
             fetch(`/suggest?q=${encodeURIComponent(q)}`)
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
+                        });
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
                 })
                 .catch(err => {
-                    responseDiv.innerHTML = 'Error: ' + err;
+                    responseDiv.innerHTML = '<span style="color: #e06c75;">Error: ' + err.message + '</span><br><small>Make sure you opened this page via http://127.0.0.1:8080/docs (not file://)</small>';
                 });
         }
 
@@ -341,12 +373,19 @@
             responseDiv.innerHTML = 'Loading...';
             
             fetch('/status')
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
+                        });
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
                 })
                 .catch(err => {
-                    responseDiv.innerHTML = 'Error: ' + err;
+                    responseDiv.innerHTML = '<span style="color: #e06c75;">Error: ' + err.message + '</span><br><small>Make sure you opened this page via http://127.0.0.1:8080/docs (not file://)</small>';
                 });
         }
 
@@ -356,12 +395,19 @@
             responseDiv.innerHTML = 'Loading...';
             
             fetch('/recrawl', { method: 'POST' })
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => {
+                            throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
+                        });
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
                 })
                 .catch(err => {
-                    responseDiv.innerHTML = 'Error: ' + err;
+                    responseDiv.innerHTML = '<span style="color: #e06c75;">Error: ' + err.message + '</span><br><small>Make sure you opened this page via http://127.0.0.1:8080/docs (not file://)</small>';
                 });
         }
 

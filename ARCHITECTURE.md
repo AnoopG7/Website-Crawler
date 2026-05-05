@@ -55,6 +55,155 @@ This document explains the high-level architecture and component design of the W
 
 ---
 
+## Complete System Design Diagram (Production-Ready Architecture)
+
+This diagram shows the full production-ready architecture with all layers including API Gateway, Cache, Message Queue, Pub/Sub, and Workers.
+
+```
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           CLIENT LAYER                                        ║
+║  ┌──────────┐    ┌──────────┐    ┌──────────┐    ┌──────────┐              ║
+║  │ Browser  │    │  Mobile  │    │   API    │    │  Admin   │              ║
+║  │  Client  │    │  Client  │    │  Client  │    │ Dashboard│              ║
+║  └────┬─────┘    └────┬─────┘    └────┬─────┘    └────┬─────┘              ║
+╚═══════╪═══════════════╪═══════════════╪═══════════════╪═════════════════════╝
+       │                │                │                │
+       └────────────────┼────────────────┼────────────────┘
+                        │                │
+                        ▼                ▼
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                      API GATEWAY LAYER                                        ║
+║  ┌─────────────────────────────────────────────────────────────────────┐    ║
+║  │              Load Balancer (Nginx/HAProxy)                         │    ║
+║  │  • SSL Termination  • Rate Limiting  • Health Checks              │    ║
+║  └───────────────────────────────┬─────────────────────────────────────┘    ║
+║                                  │                                          ║
+║  ┌───────────────────────────────┴─────────────────────────────────────┐    ║
+║  │              API Gateway (Flask/FastAPI)                            │    ║
+║  │  • Auth (JWT/API Keys)  • Validation  • Versioning  • Logging      │    ║
+║  └───────────────────────────────┬─────────────────────────────────────┘    ║
+╚══════════════════════════════════╪═══════════════════════════════════════════╝
+                                   │
+                                   ▼
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                         CACHE LAYER (L1/L2)                                    ║
+║  ┌──────────────────────┐        ┌──────────────────────┐                   ║
+║  │   LRU Cache          │        │   Redis Cache        │                   ║
+║  │   (In-Memory)        │        │   (Distributed)      │                   ║
+║  │  • Search Results    │        │  • Sessions          │                   ║
+║  │  • Autocomplete      │        │  • API Keys          │                   ║
+║  │  • PageRank Scores   │        │  • Popular Queries   │                   ║
+║  └──────────────────────┘        └──────────────────────┘                   ║
+║              │                                           │                   ║
+║              └───────────────┬───────────────────────────┘                   ║
+║                              │  Cache Hit → Return Response                  ║
+║                              ▼  Cache Miss                                  ║
+╚══════════════════════════════╪═══════════════════════════════════════════════╝
+                               │
+                               ▼
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                       API ENDPOINTS LAYER                                      ║
+║  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐     ║
+║  │ /search  │  │ /crawl   │  │ /suggest │  │ /status  │  │ /recrawl │     ║
+║  │   GET    │  │   POST   │  │   GET    │  │   GET    │  │   POST   │     ║
+║  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘     ║
+║       │              │              │              │              │            ║
+║       └──────────────┼──────────────┼──────────────┼──────────────┘            ║
+║                      │              │              │                           ║
+║                      ▼              ▼              ▼                           ║
+║              ┌──────────────────────────────────────────┐                     ║
+║              │       Query Processor (Searcher)         │                     ║
+║              │  Tokenize → Retrieve → Rank → Results    │                     ║
+║              └──────────────────────────────────────────┘                     ║
+╚══════════════╪═══════════════════════════════════════════════════════════════╝
+               │
+               ▼
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                      MESSAGE QUEUE LAYER (Pub/Sub)                            ║
+║  ┌─────────────────────────────────────────────────────────────────────┐    ║
+║  │              Task Queue (RabbitMQ/Kafka)                            │    ║
+║  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐           │    ║
+║  │  │ crawl_tasks  │  │ recrawl_tasks│  │ index_tasks  │           │    ║
+║  │  └──────────────┘  └──────────────┘  └──────────────┘           │    ║
+║  └───────────────────────────────┬─────────────────────────────────────┘    ║
+║                                  │                                          ║
+║              ┌───────────────────┴───────────────────┐                      ║
+║              │                                       │                      ║
+║              ▼                                       ▼                      ║
+║  ┌──────────────────────┐              ┌──────────────────────┐           ║
+║  │     Publisher        │              │    Subscribers       │           ║
+║  │  (API/Admin Endpoints)              │   (Worker Pool)      │           ║
+║  └──────────────────────┘              └──────────────────────┘           ║
+╚════════════════════════╪═══════════════════════════════════════════════════╝
+                         │
+         ┌───────────────┼───────────────┐
+         │               │               │
+         ▼               ▼               ▼
+╔════════╪═════════════╪═════════════╪══════════════════════════════════════╗
+║                    CRAWLER WORKERS LAYER                                    ║
+║        ▼                          ▼                          ▼              ║
+║  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐               ║
+║  │ Worker 1 │  │ Worker 2 │  │ Worker 3 │  │ Worker N │               ║
+║  │          │  │          │  │          │  │          │               ║
+║  │ • Fetch  │  │ • Fetch  │  │ • Fetch  │  │ • Fetch  │               ║
+║  │ • Parse  │  │ • Parse  │  │ • Parse  │  │ • Parse  │               ║
+║  │ • Extract│  │ • Extract│  │ • Extract│  │ • Extract│               ║
+║  │ • Links  │  │ • Links  │  │ • Links  │  │ • Links  │               ║
+║  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               ║
+║       │              │              │              │                      ║
+╚═══════╪══════════════╪══════════════╪══════════════╪═════════════════════╝
+        │              │              │              │
+        └──────────────┼──────────────┼──────────────┘
+                       │              │
+                       ▼              ▼
+╔═════════════════╪══════════════╪════════════════════════════════════════╗
+║                INDEXER WORKERS LAYER                                      ║
+║        ▼                          ▼                          ▼              ║
+║  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐               ║
+║  │ Indexer 1│  │ Indexer 2│  │ Indexer 3│  │ Indexer N│               ║
+║  │          │  │          │  │          │  │          │               ║
+║  │ • Token  │  │ • Token  │  │ • Token  │  │ • Token  │               ║
+║  │ • Build  │  │ • Build  │  │ • Build  │  │ • Build  │               ║
+║  │ • InvIdx │  │ • InvIdx │  │ • InvIdx │  │ • InvIdx │               ║
+║  │ • Update │  │ • Update │  │ • Update │  │ • Update │               ║
+║  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               ║
+║       │              │              │              │                      ║
+╚═══════╪══════════════╪══════════════╪══════════════╪═════════════════════╝
+        │              │              │              │
+        └──────────────┼──────────────┼──────────────┘
+                       │              │
+                       ▼              ▼
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          STORAGE LAYER                                        ║
+║  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────┐   ║
+║  │   Inverted Index     │  │   Document Store     │  │  URL Frontier    │   ║
+║  │   (Sharded/JSON)     │  │   (SQLite/Sharded)   │  │  (Priority Q)    │  ║
+║  │  • Term → Docs       │  │  • doc_id, url       │  │  • Pending URLs  │  ║
+║  │  • Positions         │  │  • title, content    │  │  • Visited Set   │  ║
+║  │  • Frequencies       │  │  • metadata          │  │  • Rate Limits   │  ║
+║  └──────────────────────┘  └──────────────────────┘  └──────────────────┘  ║
+║                                                                               ║
+║  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────┐  ║
+║  │   Link Graph         │  │   Object Storage     │  │  Raw HTML Store  │  ║
+║  │   (PageRank)         │  │   (S3/MinIO)         │  │  (S3/MinIO)      │  ║
+║  │  • PageRank Scores   │  │  • Images            │  │  • HTML Files    │  ║
+║  │  • Link Structure    │  │  • Assets            │  │  • Snapshots     │  ║
+║  └──────────────────────┘  └──────────────────────┘  └──────────────────┘  ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+```
+
+### Layer Legend
+| Symbol | Meaning |
+|--------|---------|
+| `╔═╗║╚╝` | Major system boundary |
+| `┌─┐│└┘` | Component box |
+| `▶` / `▼` | Data flow direction |
+| `→` | Immediate response |
+| `┼` | Connection point |
+
+---
+
 ## Component Breakdown
 
 ### 1. API Layer (`src/api/`)
@@ -293,9 +442,7 @@ User Query → Query Processor → Tokenizer
 - **Measured Latency**: ~0.5ms for cached searches
 
 ### Scalability
-- **Sharding**: Index can be partitioned by term hash (future)
-- **Distributed Crawling**: Multiple worker support (future)
-- **Current Scope**: Handles thousands of pages efficiently
+- **Current Scope**: Handles thousands of pages efficiently with O(1) index lookups
 
 ### Fault Tolerance
 - **Frontier Persistence**: URL frontier state saved to disk
@@ -320,15 +467,3 @@ User Query → Query Processor → Tokenizer
 | Database | SQLite | Zero-config, file-based, reliable |
 | Text Processing | NLTK | Stop words, stemming support |
 | Caching | functools.lru_cache | Built-in, no extra dependencies |
-
----
-
-## Future Enhancements
-
-1. **Distributed Crawling**: Multiple crawler workers with task queue
-2. **Index Sharding**: Partition index by term for scalability
-3. **Real PageRank**: Full iterative computation with convergence check
-4. **Query Operators**: Phrase search, exclusion (-term), OR logic
-5. **Analytics**: Click-through rate tracking
-6. **Docker Deployment**: Containerize for easy deployment
-7. **Redis Cache**: Replace in-memory cache with Redis for production

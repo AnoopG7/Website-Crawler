@@ -374,10 +374,10 @@ Here's what happens when you run the full system:
 ```bash
 # Step 1: Start the API
 $ ./venv/bin/python -m src.api.app
- * Running on http://127.0.0.1:5000
+ * Running on http://127.0.0.1:8080
 
 # Step 2: Crawl some pages
-$ curl -X POST http://localhost:5000/crawl \
+$ curl -X POST http://localhost:8080/crawl \
   -H "Content-Type: application/json" \
   -d '{"urls": ["https://example.com"]}'
 {"status": "completed", "pages_crawled": 1}
@@ -393,7 +393,7 @@ $ curl -X POST http://localhost:5000/crawl \
 # 8. URL marked as visited
 
 # Step 3: Search for content
-$ curl "http://localhost:5000/search?q=example"
+$ curl "http://localhost:8080/search?q=example"
 {
   "query": "example",
   "total_results": 1,
@@ -416,7 +416,7 @@ $ curl "http://localhost:5000/search?q=example"
 # 5. Returned as JSON
 
 # Step 4: Get suggestions
-$ curl "http://localhost:5000/suggest?q=exa"
+$ curl "http://localhost:8080/suggest?q=exa"
 {"query": "exa", "suggestions": ["example", "examples"]}
 
 # What happened internally:

@@ -56,13 +56,13 @@ pip install -r requirements.txt
 ./venv/bin/python -m src.api.app
 ```
 
-The server will start at `http://localhost:5000`
+The server will start at `http://localhost:8080`
 
 ### Verify Installation
 
 ```bash
 # Check system status
-curl http://localhost:5000/status
+curl http://localhost:8080/status
 ```
 
 Expected response:
@@ -81,7 +81,7 @@ Expected response:
 ### Method 1: Using the API
 
 ```bash
-curl -X POST http://localhost:5000/crawl \
+curl -X POST http://localhost:8080/crawl \
   -H "Content-Type: application/json" \
   -d '{
     "urls": [
@@ -133,7 +133,7 @@ Then run:
 ### Basic Search (via API)
 
 ```bash
-curl "http://localhost:5000/search?q=example"
+curl "http://localhost:8080/search?q=example"
 ```
 
 Response:
@@ -161,16 +161,16 @@ Response:
 
 ```bash
 # Get page 0 (first 10 results)
-curl "http://localhost:5000/search?q=example&page=0"
+curl "http://localhost:8080/search?q=example&page=0"
 
 # Get page 1 (next 10 results)
-curl "http://localhost:5000/search?q=example&page=1&page_size=5"
+curl "http://localhost:8080/search?q=example&page=1&page_size=5"
 ```
 
 ### Autocomplete/Suggestions
 
 ```bash
-curl "http://localhost:5000/suggest?q=exa"
+curl "http://localhost:8080/suggest?q=exa"
 ```
 
 Response:
@@ -214,12 +214,12 @@ for res in result["results"]:
 
 ```javascript
 // Search
-fetch('http://localhost:5000/search?q=example')
+fetch('http://localhost:8080/search?q=example')
   .then(res => res.json())
   .then(data => console.log(data));
 
 // Get suggestions
-fetch('http://localhost:5000/suggest?q=exa')
+fetch('http://localhost:8080/suggest?q=exa')
   .then(res => res.json())
   .then(data => console.log(data.suggestions));
 ```
