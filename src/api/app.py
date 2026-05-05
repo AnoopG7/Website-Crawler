@@ -3,7 +3,7 @@ import os
 import json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from src.searcher.searcher import Searcher
 from src.searcher.autocomplete import Autocomplete
 from src.crawler.crawler import Crawler
@@ -96,5 +96,11 @@ def suggest():
     suggestions = autocomplete.suggest(query, limit=5)
     return jsonify({"query": query, "suggestions": suggestions})
 
+@app.route("/docs", methods=["GET"])
+def docs():
+    return send_file("../docs/api_documentation.html")
+
 if __name__ == "__main__":
+    import logging
+    logging.basicConfig(level=logging.INFO)
     app.run(debug=True, port=5000)

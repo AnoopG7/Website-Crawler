@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Search Engine - API Documentation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .endpoint { background: white; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; }
+        .endpoint-header { padding: 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e0e0e0; }
+        .endpoint-header:hover { background: #f9f9f9; }
+        .method { padding: 8px 15px; border-radius: 5px; color: white; font-weight: bold; font-size: 0.9em; min-width: 80px; text-align: center; }
+        .GET { background: #61affe; }
+        .POST { background: #49cc90; }
+        .path { font-family: monospace; font-size: 1.1em; color: #333; }
+        .endpoint-body { padding: 20px; display: none; }
+        .endpoint.active .endpoint-body { display: block; }
+        .endpoint.active .endpoint-header { border-bottom: 1px solid #e0e0e0; }
+        .section { margin-bottom: 20px; }
+        .section h3 { font-size: 1.2em; margin-bottom: 10px; color: #555; }
+        .param-table { width: 100%; border-collapse: collapse; }
+        .param-table th, .param-table td { text-align: left; padding: 12px; border-bottom: 1px solid #e0e0e0; }
+        .param-table th { background: #f9f9f9; font-weight: 600; }
+        .param-table code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+        .example { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: monospace; font-size: 0.9em; line-height: 1.5; }
+        .example .string { color: #98c379; }
+        .example .number { color: #d19a66; }
+        .example .key { color: #e06c75; }
+        .example .boolean { color: #56b6c2; }
+        .try-it { background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 10px; }
+        .try-it:hover { background: #5568d3; }
+        .response { background: #f0f0f0; padding: 15px; border-radius: 5px; margin-top: 10px; display: none; }
+        .response.active { display: block; }
+        input[type="text"], textarea { padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        textarea { width: 100%; min-height: 80px; resize: vertical; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 0.8em; margin-left: 10px; }
+        .badge-info { background: #e7f3ff; color: #0066cc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Web Search Engine API</h1>
+            <p>Interactive API documentation - Test endpoints directly from your browser</p>
+        </div>
+
+        <!-- GET /search -->
+        <div class="endpoint" id="ep-search">
+            <div class="endpoint-header" onclick="toggleEndpoint('ep-search')">
+                <span class="method GET">GET</span>
+                <span class="path">/search</span>
+                <span class="badge badge-info">Search for keywords</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3>📋 Description</h3>
+                    <p>Search indexed documents using keywords. Returns ranked results with pagination support.</p>
+                </div>
+                <div class="section">
+                    <h3>📥 Parameters</h3>
+                    <table class="param-table">
+                        <tr>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Required</th>
+                            <th>Description</th>
+                        </tr>
+                        <tr>
+                            <td><code>q</code></td>
+                            <td>query</td>
+                            <td>string</td>
+                            <td>Yes</td>
+                            <td>Search query keywords</td>
+                        </tr>
+                        <tr>
+                            <td><code>page</code></td>
+                            <td>query</td>
+                            <td>integer</td>
+                            <td>No</td>
+                            <td>Page number (default: 0)</td>
+                        </tr>
+                        <tr>
+                            <td><code>page_size</code></td>
+                            <td>query</td>
+                            <td>integer</td>
+                            <td>No</td>
+                            <td>Results per page (default: 10)</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="section">
+                    <h3>📤 Try it out</h3>
+                    <label>Query: <input type="text" id="search-q" value="example" style="width: 300px;"></label><br><br>
+                    <label>Page: <input type="text" id="search-page" value="0" style="width: 100px;"></label>
+                    <button class="try-it" onclick="trySearch()">Send Request</button>
+                    <div class="response" id="search-response"></div>
+                </div>
+                <div class="section">
+                    <h3>📄 Example Response</h3>
+                    <div class="example">
+                        <span class="key">"query"</span>: <span class="string">"example"</span>,<br>
+                        <span class="key">"total_results"</span>: <span class="number">1</span>,<br>
+                        <span class="key">"page"</span>: <span class="number">0</span>,<br>
+                        <span class="key">"page_size"</span>: <span class="number">10</span>,<br>
+                        <span class="key">"results"</span>: [<br>
+                        &nbsp;&nbsp;{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"rank"</span>: <span class="number">1</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"doc_id"</span>: <span class="number">0</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"url"</span>: <span class="string">"https://example.com"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"title"</span>: <span class="string">"Example Domain"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"snippet"</span>: <span class="string">"Example Domain This domain is for use..."</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"score"</span>: <span class="number">0.1339</span><br>
+                        &nbsp;&nbsp;}<br>
+                        ]<br>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST /crawl -->
+        <div class="endpoint" id="ep-crawl">
+            <div class="endpoint-header" onclick="toggleEndpoint('ep-crawl')">
+                <span class="method POST">POST</span>
+                <span class="path">/crawl</span>
+                <span class="badge badge-info">Crawl web pages</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3>📋 Description</h3>
+                    <p>Add seed URLs to the frontier and trigger crawling. Pages are fetched, parsed, and indexed.</p>
+                </div>
+                <div class="section">
+                    <h3>📥 Request Body (JSON)</h3>
+                    <pre class="example">{
+    <span class="key">"urls"</span>: [
+        <span class="string">"https://example.com"</span>,
+        <span class="string">"https://www.httpbin.org"</span>
+    ]
+}</pre>
+                </div>
+                <div class="section">
+                    <h3>📤 Try it out</h3>
+                    <label>JSON Body:</label><br>
+                    <textarea id="crawl-body">{"urls": ["https://example.com", "https://www.httpbin.org"]}</textarea><br><br>
+                    <button class="try-it" onclick="tryCrawl()">Send Request</button>
+                    <div class="response" id="crawl-response"></div>
+                </div>
+                <div class="section">
+                    <h3>📄 Example Response</h3>
+                    <div class="example">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"completed"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"pages_crawled"</span>: <span class="number">2</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"message"</span>: <span class="string">"Index updated"</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GET /suggest -->
+        <div class="endpoint" id="ep-suggest">
+            <div class="endpoint-header" onclick="toggleEndpoint('ep-suggest')">
+                <span class="method GET">GET</span>
+                <span class="path">/suggest</span>
+                <span class="badge badge-info">Autocomplete suggestions</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3>📋 Description</h3>
+                    <p>Get autocomplete suggestions based on prefix matching against indexed terms.</p>
+                </div>
+                <div class="section">
+                    <h3>📥 Parameters</h3>
+                    <table class="param-table">
+                        <tr>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Required</th>
+                            <th>Description</th>
+                        </tr>
+                        <tr>
+                            <td><code>q</code></td>
+                            <td>query</td>
+                            <td>string</td>
+                            <td>Yes</td>
+                            <td>Prefix to get suggestions for</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="section">
+                    <h3>📤 Try it out</h3>
+                    <label>Prefix: <input type="text" id="suggest-q" value="exa" style="width: 300px;"></label><br><br>
+                    <button class="try-it" onclick="trySuggest()">Send Request</button>
+                    <div class="response" id="suggest-response"></div>
+                </div>
+                <div class="section">
+                    <h3>📄 Example Response</h3>
+                    <div class="example">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"query"</span>: <span class="string">"exa"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"suggestions"</span>: [<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"example"</span>,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"examples"</span><br>
+                        &nbsp;&nbsp;]<br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GET /status -->
+        <div class="endpoint" id="ep-status">
+            <div class="endpoint-header" onclick="toggleEndpoint('ep-status')">
+                <span class="method GET">GET</span>
+                <span class="path">/status</span>
+                <span class="badge badge-info">System status</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3>📋 Description</h3>
+                    <p>Get system statistics including total documents indexed and total unique terms.</p>
+                </div>
+                <div class="section">
+                    <h3>📤 Try it out</h3>
+                    <button class="try-it" onclick="tryStatus()">Send Request</button>
+                    <div class="response" id="status-response"></div>
+                </div>
+                <div class="section">
+                    <h3>📄 Example Response</h3>
+                    <div class="example">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"total_documents"</span>: <span class="number">10</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"total_terms"</span>: <span class="number">150</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"index_path"</span>: <span class="string">"data/inverted_index.json"</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST /recrawl -->
+        <div class="endpoint" id="ep-recrawl">
+            <div class="endpoint-header" onclick="toggleEndpoint('ep-recrawl')">
+                <span class="method POST">POST</span>
+                <span class="path">/recrawl</span>
+                <span class="badge badge-info">Re-crawl stale pages</span>
+            </div>
+            <div class="endpoint-body">
+                <div class="section">
+                    <h3>📋 Description</h3>
+                    <p>Re-crawl pages that haven't been updated in the last 7 days.</p>
+                </div>
+                <div class="section">
+                    <h3>📤 Try it out</h3>
+                    <button class="try-it" onclick="tryRecrawl()">Send Request</button>
+                    <div class="response" id="recrawl-response"></div>
+                </div>
+                <div class="section">
+                    <h3>📄 Example Response</h3>
+                    <div class="example">
+                        {<br>
+                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"completed"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"pages_recrawled"</span>: <span class="number">3</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"message"</span>: <span class="string">"Stale pages updated"</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleEndpoint(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        function trySearch() {
+            const q = document.getElementById('search-q').value;
+            const page = document.getElementById('search-page').value;
+            const responseDiv = document.getElementById('search-response');
+            responseDiv.classList.add('active');
+            responseDiv.innerHTML = 'Loading...';
+            
+            fetch(`/search?q=${encodeURIComponent(q)}&page=${page}`)
+                .then(res => res.json())
+                .then(data => {
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    responseDiv.innerHTML = 'Error: ' + err;
+                });
+        }
+
+        function tryCrawl() {
+            const body = document.getElementById('crawl-body').value;
+            const responseDiv = document.getElementById('crawl-response');
+            responseDiv.classList.add('active');
+            responseDiv.innerHTML = 'Loading...';
+            
+            fetch('/crawl', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: body
+            })
+                .then(res => res.json())
+                .then(data => {
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    responseDiv.innerHTML = 'Error: ' + err;
+                });
+        }
+
+        function trySuggest() {
+            const q = document.getElementById('suggest-q').value;
+            const responseDiv = document.getElementById('suggest-response');
+            responseDiv.classList.add('active');
+            responseDiv.innerHTML = 'Loading...';
+            
+            fetch(`/suggest?q=${encodeURIComponent(q)}`)
+                .then(res => res.json())
+                .then(data => {
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    responseDiv.innerHTML = 'Error: ' + err;
+                });
+        }
+
+        function tryStatus() {
+            const responseDiv = document.getElementById('status-response');
+            responseDiv.classList.add('active');
+            responseDiv.innerHTML = 'Loading...';
+            
+            fetch('/status')
+                .then(res => res.json())
+                .then(data => {
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    responseDiv.innerHTML = 'Error: ' + err;
+                });
+        }
+
+        function tryRecrawl() {
+            const responseDiv = document.getElementById('recrawl-response');
+            responseDiv.classList.add('active');
+            responseDiv.innerHTML = 'Loading...';
+            
+            fetch('/recrawl', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    responseDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                })
+                .catch(err => {
+                    responseDiv.innerHTML = 'Error: ' + err;
+                });
+        }
+
+        // Auto-open first endpoint
+        toggleEndpoint('ep-search');
+    </script>
+</body>
+</html>
