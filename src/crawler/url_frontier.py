@@ -72,10 +72,14 @@ class URLFrontier:
             with open(self.persist_path, "r") as f:
                 state = json.load(f)
             # Convert lists back to tuples for proper heapq comparison
-            self.frontier = [tuple(item) for item in state.get("frontier", [])]
+            self.frontier = []
+            for item in state.get("frontier", []):
+                if len(item) == 3:
+                    self.frontier.append((item[0], item[1], item[2]))
+            heapq.heapify(self.frontier)  # Ensure proper heap property
             self.visited = set(state.get("visited", []))
             self.url_status = state.get("url_status", {})
             self.domain_last_access = defaultdict(float, state.get("domain_last_access", {}))
-            self.counter = state.get("counter", 0)
+            self.counter = state.get("counter",0)
         except FileNotFoundError:
             pass

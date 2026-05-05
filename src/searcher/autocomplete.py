@@ -13,10 +13,23 @@ class Autocomplete:
     def suggest(self, prefix: str, limit: int = 5) -> list:
         prefix = prefix.lower()
         terms = self._get_terms()
+        
+        # Binary search for start position
+        left, right = 0, len(terms)
+        while left < right:
+            mid = (left + right) // 2
+            if terms[mid] < prefix:
+                left = mid + 1
+            else:
+                right = mid
+        
+        # Collect matching terms
         suggestions = []
-        for term in terms:
-            if term.startswith(prefix):
-                suggestions.append(term)
+        for i in range(left, len(terms)):
+            if terms[i].startswith(prefix):
+                suggestions.append(terms[i])
                 if len(suggestions) >= limit:
                     break
+            else:
+                break
         return suggestions

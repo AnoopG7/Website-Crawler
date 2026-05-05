@@ -49,8 +49,8 @@ class DocumentStore:
                 json.dumps(doc.get("links", []))
             ))
             conn.commit()
-        except sqlite3.IntegrityError:
-            pass
+        except sqlite3.IntegrityError as e:
+            logging.error(f"Failed to insert document {doc.get('doc_id')}: {e}")
         finally:
             conn.close()
 

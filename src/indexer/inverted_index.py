@@ -8,6 +8,12 @@ class InvertedIndex:
         self._load()
 
     def add_document(self, doc_id: int, tokens: list) -> None:
+        # Remove any existing entries for this doc_id to prevent duplicates
+        for term, entries in list(self.index.items()):
+            self.index[term] = [e for e in entries if e["doc_id"] != doc_id]
+            if not self.index[term]:  # Remove empty term entries
+                del self.index[term]
+        
         term_freq = defaultdict(int)
         term_positions = defaultdict(list)
         for pos, token in enumerate(tokens):

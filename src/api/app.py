@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Flask, request, jsonify
@@ -15,7 +16,9 @@ autocomplete = Autocomplete()
 
 @lru_cache(maxsize=100)
 def cached_search(query: str, page: int):
-    return searcher.search(query, page=page)
+    """Cache search results as JSON string (hashable) to avoid dict modification issues"""
+    result = searcher.search(query, page=page)
+    return json.dumps(result)
 
 @app.route("/search", methods=["GET"])
 def search():
@@ -23,18 +26,34 @@ def search():
     page = int(request.args.get("page", 0))
     if not query:
         return jsonify({"error": "Missing query parameter 'q'"}), 400
-    result = cached_search(query, page)
+    result_json = cached_search(query, page)
+    result = json.loads(result_json)  # Fresh dict each time
     for i, res in enumerate(result["results"], 1):
         res["rank"] = i
     return jsonify(result)
 
 @app.route("/crawl", methods=["POST"])
 def crawl():
-    urls = request.json.get("urls", []) if request.is_json else []
+    if not request.is_json:
+        return jsonify({"error": "Request must be JSON"}), 400
+    
+    urls = request.json.get("urls", [])
+    if not urls or not isinstance(urls, list):
+        return jsonify({"error": "Missing or invalid 'urls' array"}), 400
+    
+    if len(urls) == 0:
+        return jsonify({"error": "URLs array is empty"}), 400
+    
     crawler = Crawler()
-    docs = crawler.start_crawl(urls if urls else None)
+    docs = crawler.start_crawl(urls)
     indexer = Indexer()
     indexer.index_documents(docs)
+    
+    # Recompute PageRank after crawl
+    from src.ranker.ranker import Ranker
+    ranker = Ranker()
+    ranker.pagerank.compute()
+    
     return jsonify({
         "status": "completed",
         "pages_crawled": len(docs),
@@ -63,6 +82,11 @@ def recrawl():
         "pages_recrawled": len(new_docs),
         "message": "Stale pages updated"
     })
+
+if __name__ == "__main__":
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    app.run(debug=True, port=5000)
 
 @app.route("/suggest", methods=["GET"])
 def suggest():

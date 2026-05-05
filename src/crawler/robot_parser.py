@@ -1,4 +1,5 @@
 import time
+from typing import Optional
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 from config.config import crawler_config

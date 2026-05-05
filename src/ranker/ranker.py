@@ -8,9 +8,16 @@ class Ranker:
         self.tfidf = TFIDFScorer()
         self.pagerank = PageRankScorer()
         self.freshness = FreshnessScorer()
-        self.pagerank.compute()
+        self.pagerank_computed = False
+
+    def ensure_pagerank_computed(self):
+        """Compute PageRank only when needed, not on every init"""
+        if not self.pagerank_computed:
+            self.pagerank.compute()
+            self.pagerank_computed = True
 
     def rank(self, candidates: dict, query_tokens: list) -> list:
+        self.ensure_pagerank_computed()  # Compute only on first use
         scored = []
         for doc_id, data in candidates.items():
             tfidf_score = self.tfidf.score(doc_id, query_tokens)
